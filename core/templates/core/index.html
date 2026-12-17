@@ -1,0 +1,149 @@
+{% load static %}<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{{ profile.name }} — {{ profile.headline }}</title>
+  <meta name="description" content="{{ profile.tagline|default:profile.headline }}">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' fill='%23000'/%3E%3Ctext x='32' y='44' font-size='34' text-anchor='middle' fill='%23fff' font-family='Arial' font-weight='700'%3E{{ profile.initials|slice:":1" }}%3C/text%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;700&family=Inter:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/style.css' %}">
+</head>
+<body>
+<header class="nav" id="top">
+  <a class="logo" href="#top">{{ profile.initials }}<span>.</span></a>
+  <button class="burger" aria-label="Menu" aria-expanded="false" aria-controls="menu"><i></i><i></i></button>
+  <nav id="menu" class="menu">
+    <a href="#about">About</a><a href="#skills">Skills</a><a href="#work">Work</a>
+    <a href="#journey">Journey</a><a href="#contact">Contact</a>
+    <a class="btn btn-sm" href="{% url 'admin:index' %}">Admin Login →</a>
+  </nav>
+</header>
+
+<main>
+<section class="hero container">
+  <div class="hero-text">
+    <p class="label">Portfolio — <span id="year">2026</span></p>
+    <h1>{{ profile.name }}</h1>
+    <p class="headline">{{ profile.headline }}</p>
+    {% if profile.tagline %}<p class="muted">{{ profile.tagline }}</p>{% endif %}
+    <div class="cta">
+      <a class="btn btn-solid" href="#work">View my work</a>
+      {% if profile.resume %}<a class="btn" href="{{ profile.resume.url }}" download>Download CV</a>{% endif %}
+      <a class="btn" href="#contact">Get in touch</a>
+    </div>
+  </div>
+  <div class="hero-visual">
+    {% if profile.photo %}<img src="{{ profile.photo.url }}" alt="Portrait of {{ profile.name }}">
+    {% else %}<div class="initials" aria-hidden="true">{{ profile.initials }}</div>{% endif %}
+  </div>
+</section>
+
+{% if skills %}
+<div class="marquee" aria-hidden="true"><div class="track">
+  {% for i in "12" %}{% for s in skills %}<span>{{ s.name }}</span><b>✦</b>{% endfor %}{% endfor %}
+</div></div>
+{% endif %}
+
+<section id="about" class="section container reveal">
+  <h2><small>01</small>About me</h2>
+  <div class="two">
+    <p class="lead">{{ profile.about|default:"Tell visitors about yourself from the admin panel."|linebreaksbr }}</p>
+    <ul class="facts">
+      {% if profile.location %}<li><span>Location</span>{{ profile.location }}</li>{% endif %}
+      {% if profile.email %}<li><span>Email</span><a href="mailto:{{ profile.email }}">{{ profile.email }}</a></li>{% endif %}
+      {% if profile.phone %}<li><span>Phone</span><a href="tel:{{ profile.phone }}">{{ profile.phone }}</a></li>{% endif %}
+      <li class="social">
+        {% if profile.github %}<a href="{{ profile.github }}" target="_blank" rel="noopener">GitHub</a>{% endif %}
+        {% if profile.linkedin %}<a href="{{ profile.linkedin }}" target="_blank" rel="noopener">LinkedIn</a>{% endif %}
+        {% if profile.twitter %}<a href="{{ profile.twitter }}" target="_blank" rel="noopener">X / Twitter</a>{% endif %}
+        {% if profile.instagram %}<a href="{{ profile.instagram }}" target="_blank" rel="noopener">Instagram</a>{% endif %}
+      </li>
+    </ul>
+  </div>
+</section>
+
+{% if skills %}
+<section id="skills" class="section container reveal">
+  <h2><small>02</small>Skills</h2>
+  {% regroup skills by category as groups %}
+  <div class="grid3">
+    {% for g in groups %}
+    <div class="card">
+      <h3>{{ g.grouper }}</h3>
+      {% for s in g.list %}
+      <div class="skill"><div class="row"><span>{{ s.name }}</span><span>{{ s.level }}%</span></div>
+        <div class="bar"><i style="--w:{{ s.level }}%"></i></div></div>
+      {% endfor %}
+    </div>
+    {% endfor %}
+  </div>
+</section>
+{% endif %}
+
+{% if projects %}
+<section id="work" class="section dark">
+  <div class="container reveal">
+    <h2><small>03</small>Selected work</h2>
+    <div class="grid2">
+      {% for p in projects %}
+      <article class="project">
+        <div class="thumb">{% if p.image %}<img src="{{ p.image.url }}" alt="{{ p.title }}" loading="lazy">{% else %}<span>{{ forloop.counter|stringformat:"02d" }}</span>{% endif %}</div>
+        <h3>{{ p.title }}</h3>
+        <p>{{ p.description }}</p>
+        <div class="tags">{% for t in p.tech_list %}<em>{{ t }}</em>{% endfor %}</div>
+        <div class="links">
+          {% if p.live_url %}<a href="{{ p.live_url }}" target="_blank" rel="noopener">Live ↗</a>{% endif %}
+          {% if p.repo_url %}<a href="{{ p.repo_url }}" target="_blank" rel="noopener">Code ↗</a>{% endif %}
+        </div>
+      </article>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+{% endif %}
+
+{% if work or education %}
+<section id="journey" class="section container reveal">
+  <h2><small>04</small>Journey</h2>
+  <div class="two">
+    {% if work %}<div><h3 class="sub">Experience</h3>{% for e in work %}
+      <div class="item"><span class="period">{{ e.period }}</span><h4>{{ e.title }}</h4><p class="muted">{{ e.organization }}</p>{% if e.description %}<p>{{ e.description }}</p>{% endif %}</div>
+    {% endfor %}</div>{% endif %}
+    {% if education %}<div><h3 class="sub">Education</h3>{% for e in education %}
+      <div class="item"><span class="period">{{ e.period }}</span><h4>{{ e.title }}</h4><p class="muted">{{ e.organization }}</p>{% if e.description %}<p>{{ e.description }}</p>{% endif %}</div>
+    {% endfor %}</div>{% endif %}
+  </div>
+</section>
+{% endif %}
+
+<section id="contact" class="section dark">
+  <div class="container reveal">
+    <h2><small>05</small>Let’s work together</h2>
+    {% for m in messages %}<p class="notice {{ m.tags }}">{{ m }}</p>{% endfor %}
+    <div class="two">
+      <p class="lead">Have a project, an idea or just want to say hello? Send a message and I’ll get back to you.</p>
+      <form id="contact-form" method="post" action="{% url 'contact' %}" novalidate>
+        {% csrf_token %}
+        <input class="hp" type="text" name="website" tabindex="-1" autocomplete="off" aria-hidden="true">
+        <label>Name<input name="name" required maxlength="100" autocomplete="name"></label>
+        <label>Email<input type="email" name="email" required autocomplete="email"></label>
+        <label>Subject<input name="subject" maxlength="150"></label>
+        <label>Message<textarea name="message" rows="5" required maxlength="3000"></textarea></label>
+        <button class="btn btn-light" type="submit">Send message</button>
+        <p id="form-status" role="status" aria-live="polite"></p>
+      </form>
+    </div>
+  </div>
+</section>
+</main>
+
+<footer class="footer container">
+  <span>© <span class="yr">2026</span> {{ profile.name }}</span>
+  <span><a href="#top">Back to top ↑</a> · <a href="{% url 'admin:index' %}">Admin</a></span>
+</footer>
+<script src="{% static 'js/main.js' %}" defer></script>
+</body>
+</html>
